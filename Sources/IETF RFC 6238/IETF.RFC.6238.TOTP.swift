@@ -1,3 +1,5 @@
+public import Cardinal
+
 extension IETF.RFC.`6238` {
 
     /// A TOTP generator (section 4): HOTP whose counter is the number of whole time steps since `T0`.
@@ -22,13 +24,40 @@ extension IETF.RFC.`6238` {
         public init(
             secret: [UInt8],
             timeStep: UInt64 = 30,
-            digits: Int = 6,
+            digits: Cardinal = 6,
             algorithm: Algorithm = .sha1,
             t0: Int64 = 0
         ) throws(IETF.RFC.`6238`.Error) {
+            try self.init(secret: secret, timeStep: timeStep, length: Int(clamping: digits), algorithm: algorithm, t0: t0)
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "rewrite: .init(secret: $0, timeStep: $1, digits: Cardinal(UInt(bitPattern: $2)), algorithm: $3, t0: $4)"
+        )
+        @_disfavoredOverload
+        public init(
+            secret: [UInt8],
+            timeStep: UInt64,
+            digits: Int,
+            algorithm: Algorithm,
+            t0: Int64
+        ) throws(IETF.RFC.`6238`.Error) {
+            try self.init(secret: secret, timeStep: timeStep, length: digits, algorithm: algorithm, t0: t0)
+        }
+
+        /// The one place the code length meets HOTP's `Int`.
+        private init(
+            secret: [UInt8],
+            timeStep: UInt64,
+            length: Int,
+            algorithm: Algorithm,
+            t0: Int64
+        ) throws(IETF.RFC.`6238`.Error) {
             guard timeStep > 0 else { throw .timeStep }
             do throws(IETF.RFC.`4226`.Error) {
-                self.hotp = try IETF.RFC.`4226`.HOTP(secret: secret, digits: digits, hash: algorithm.hash)
+                self.hotp = try IETF.RFC.`4226`.HOTP(secret: secret, digits: length, hash: algorithm.hash)
             } catch {
                 throw .hotp(error)
             }
