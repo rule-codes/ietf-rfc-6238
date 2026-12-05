@@ -27,7 +27,7 @@ let package = Package(
             name: "IETF RFC 6238",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "RFC 4226", package: "ietf-rfc-4226"),
+                .product(name: "IETF RFC 4226", package: "ietf-rfc-4226"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
         ),

@@ -57,7 +57,7 @@ extension IETF.RFC.`6238` {
         ) throws(IETF.RFC.`6238`.Error) {
             guard timeStep > 0 else { throw .timeStep }
             do throws(IETF.RFC.`4226`.Error) {
-                self.hotp = try IETF.RFC.`4226`.HOTP(secret: secret, digits: length, hash: algorithm.hash)
+                self.hotp = try IETF.RFC.`4226`.HOTP.init(secret: secret, digits: Cardinal(UInt(clamping: length)), hash: algorithm.hash)
             } catch {
                 throw .hotp(error)
             }
