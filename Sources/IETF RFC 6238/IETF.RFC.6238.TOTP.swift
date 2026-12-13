@@ -22,22 +22,6 @@ extension IETF.RFC.`6238` {
             try self.init(secret: secret, timeStep: timeStep, length: Int(clamping: digits), algorithm: algorithm, t0: t0)
         }
 
-        @available(
-            *,
-            deprecated,
-            message: "rewrite: .init(secret: $0, timeStep: $1, digits: Cardinal(UInt(bitPattern: $2)), algorithm: $3, t0: $4)"
-        )
-        @_disfavoredOverload
-        public init(
-            secret: [UInt8],
-            timeStep: UInt64,
-            digits: Int,
-            algorithm: Algorithm,
-            t0: Int64
-        ) throws(IETF.RFC.`6238`.Error) {
-            try self.init(secret: secret, timeStep: timeStep, length: digits, algorithm: algorithm, t0: t0)
-        }
-
         private init(
             secret: [UInt8],
             timeStep: UInt64,
