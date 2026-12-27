@@ -72,6 +72,23 @@ extension IETF.RFC.`6238`.TOTP {
         }
 
         @Test
+        func `the window does not reach past the last counter`() throws {
+            let totp = try IETF.RFC.`6238`.TOTP(secret: Array("12345678901234567890".utf8), timeStep: 1, t0: .min)
+            #expect(try totp.counter(at: .max) == .max)
+            #expect(try totp.validate(try totp.code(at: .max), at: .max, window: 2) == .max)
+            #expect(try totp.validate(try totp.code(at: .max - 2), at: .max, window: 2) == .max - 2)
+            #expect(try totp.validate(try totp.code(at: .max - 3), at: .max, window: 2) == nil)
+            #expect(try totp.validate(try totp.code(at: .min), at: .max, window: 2) == nil)
+        }
+
+        @Test
+        func `the seconds remaining start at T0`() throws {
+            let totp = try IETF.RFC.`6238`.TOTP(secret: Array("12345678901234567890".utf8), t0: 1000)
+            #expect(try totp.secondsRemaining(at: 1000) == 30)
+            #expect(throws: IETF.RFC.`6238`.Error.beforeT0(999)) { try totp.secondsRemaining(at: 999) }
+        }
+
+        @Test
         func `seconds remaining is a full step at a step boundary`() throws {
             let totp = try IETF.RFC.`6238`.TOTP(secret: Array("12345678901234567890".utf8))
             #expect(try totp.secondsRemaining(at: 60) == 30)

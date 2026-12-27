@@ -44,10 +44,13 @@ extension IETF.RFC.`6238` {
 
 extension IETF.RFC.`6238`.TOTP {
 
-    public func counter(at time: Int64) throws(IETF.RFC.`6238`.Error) -> UInt64 {
+    private func elapsed(at time: Int64) throws(IETF.RFC.`6238`.Error) -> UInt64 {
         guard time >= t0 else { throw .beforeT0(time) }
-        let elapsed = UInt64(bitPattern: time &- t0)
-        return elapsed / timeStep
+        return UInt64(bitPattern: time &- t0)
+    }
+
+    public func counter(at time: Int64) throws(IETF.RFC.`6238`.Error) -> UInt64 {
+        try elapsed(at: time) / timeStep
     }
 
     public func code(at time: Int64) throws(IETF.RFC.`6238`.Error) -> String {
@@ -57,13 +60,14 @@ extension IETF.RFC.`6238`.TOTP {
     public func validate(_ code: String, at time: Int64, window: UInt64 = 1) throws(IETF.RFC.`6238`.Error) -> UInt64? {
         let current = try counter(at: time)
         let first = current >= window ? current - window : 0
-        let span = current - first + (UInt64.max - current >= window ? window : UInt64.max - current)
-        return hotp.validate(code, counter: first, lookAhead: span)
+        let (sum, overflow) = current.addingReportingOverflow(window)
+        let last = overflow ? UInt64.max : sum
+        return hotp.validate(code, counter: first, lookAhead: last &- first)
     }
 
     public func secondsRemaining(at time: Int64) throws(IETF.RFC.`6238`.Error) -> UInt64 {
-        guard time >= t0 else { throw .beforeT0(time) }
-        let elapsed = UInt64(bitPattern: time &- t0)
-        return timeStep - elapsed % timeStep
+        let elapsed = try elapsed(at: time)
+        let spent = elapsed % timeStep
+        return timeStep - spent
     }
 }

@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 6238/IETF.RFC.6238.TOTP.swift counter arithmetic",
+    "digest": "32b464600580d7e3-d9703bd04cf6e8cf",
+    "claim": "safe",
+    "reason": "timeStep is a let that only the private init(secret:timeStep:length:algorithm:t0:) writes, after its line `guard timeStep > 0 else { throw .timeStep }`, and the public init goes through that one. So no TOTP holds a time step of 0, and an unsigned division by a divisor above 0 always fits.",
+    "writer": 9855
+  },
+  {
+    "place": "Sources/IETF RFC 6238/IETF.RFC.6238.TOTP.swift secondsRemaining arithmetic",
+    "digest": "a2be76a8a2f350e4-d9703bd04cf6e8cf",
+    "claim": "safe",
+    "reason": "timeStep is a let that only the private init(secret:timeStep:length:algorithm:t0:) writes, after its line `guard timeStep > 0 else { throw .timeStep }`, and the public init goes through that one. So no TOTP holds a time step of 0, and the remainder of an unsigned division by a divisor above 0 always exists.",
+    "writer": 9855
+  }
+]
