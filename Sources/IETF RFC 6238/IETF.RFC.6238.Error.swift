@@ -11,3 +11,16 @@ extension IETF.RFC.`6238` {
 }
 
 extension IETF.RFC.`6238`.Error: Swift.Hashable {}
+
+extension IETF.RFC.`6238`.Error {
+
+    static func hotp<Value>(
+        _ body: () throws(IETF.RFC.`4226`.Error) -> Value
+    ) throws(IETF.RFC.`6238`.Error) -> Value {
+        do throws(IETF.RFC.`4226`.Error) {
+            return try body()
+        } catch {
+            throw .hotp(error)
+        }
+    }
+}

@@ -30,10 +30,8 @@ extension IETF.RFC.`6238` {
             t0: Int64
         ) throws(IETF.RFC.`6238`.Error) {
             guard timeStep > 0 else { throw .timeStep }
-            do throws(IETF.RFC.`4226`.Error) {
-                self.hotp = try IETF.RFC.`4226`.HOTP.init(secret: secret, digits: Cardinal(UInt(clamping: length)), hash: algorithm.hash)
-            } catch {
-                throw .hotp(error)
+            self.hotp = try IETF.RFC.`6238`.Error.hotp { () throws(IETF.RFC.`4226`.Error) in
+                try IETF.RFC.`4226`.HOTP.init(secret: secret, digits: Cardinal(UInt(clamping: length)), hash: algorithm.hash)
             }
             self.algorithm = algorithm
             self.timeStep = timeStep
@@ -54,7 +52,8 @@ extension IETF.RFC.`6238`.TOTP {
     }
 
     public func code(at time: Int64) throws(IETF.RFC.`6238`.Error) -> String {
-        hotp.code(counter: try counter(at: time))
+        let counter = try counter(at: time)
+        return try IETF.RFC.`6238`.Error.hotp { () throws(IETF.RFC.`4226`.Error) in try hotp.code(counter: counter) }
     }
 
     public func validate(_ code: String, at time: Int64, window: UInt64 = 1) throws(IETF.RFC.`6238`.Error) -> UInt64? {
@@ -62,7 +61,9 @@ extension IETF.RFC.`6238`.TOTP {
         let first = current >= window ? current - window : 0
         let (sum, overflow) = current.addingReportingOverflow(window)
         let last = overflow ? UInt64.max : sum
-        return hotp.validate(code, counter: first, lookAhead: last &- first)
+        return try IETF.RFC.`6238`.Error.hotp { () throws(IETF.RFC.`4226`.Error) in
+            try hotp.validate(code, counter: first, lookAhead: last &- first)
+        }
     }
 
     public func secondsRemaining(at time: Int64) throws(IETF.RFC.`6238`.Error) -> UInt64 {
